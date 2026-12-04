@@ -1,18 +1,28 @@
 @import "tailwindcss";
 
-
-@import "tailwindcss";
-
 @theme {
-  /* Colors */
-  --color-primary: #2563eb;
-  --color-secondary: #64748b;
-  --color-background: #f8fafc;
-  --color-surface: #ffffff;
-  --color-text: #0f172a;
-  --color-danger: #dc2626;
+  /* Main Colors */
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
 
-  /* Font sizes */
+  /* Background Colors */
+  --color-background: #050819;
+  --color-surface: #101a30;
+  --color-input: #1b2940;
+
+  /* Text Colors */
+  --color-text: #f8fafc;
+  --color-secondary: #94a3b8;
+  --color-muted: #64748b;
+
+  /* Status Colors */
+  --color-danger: #ef4444;
+  --color-success: #22c55e;
+
+  /* Border */
+  --color-border: #26354d;
+
+  /* Font Sizes */
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
@@ -20,12 +30,19 @@
   --font-size-xl: 1.25rem;
   --font-size-2xl: 1.5rem;
 
-  /* Border radius */
+  /* Border Radius */
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
 
   /* Spacing */
   --spacing: 0.25rem;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-text;
+  }
 }
