@@ -7,16 +7,56 @@ import { FaArrowRightLong } from "react-icons/fa6";
 import { LuLogIn } from "react-icons/lu";
 import { FiMail, FiLock } from "react-icons/fi";
 import { useFormik } from "formik";
+import { useState } from "react";
+
+import { loginSchema } from "../../utils/validationSchemas";
+import { login } from "../../services/authService";
+
+import { useNavigate } from "react-router-dom";
 
 function Login() {
+    const [loading, setLoading] = useState(false);
+    const [apiError, setApiError] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
+    const navigate = useNavigate();
+
     const formik = useFormik({
         initialValues: {
             email: "",
             password: "",
         },
 
-        onSubmit: (values) => {
-            console.log("Login Data:", values);
+        validationSchema: loginSchema,
+
+        onSubmit: async (values) => {
+            try {
+                setLoading(true);
+                setApiError("");
+                setSuccessMessage("");
+
+                const response = await login(values);
+
+                const token = response.data.accessToken;
+
+                if (!token) {
+                    throw new Error("Access token was not returned.");
+                }
+
+                // Save access token
+                localStorage.setItem("accessToken", token);
+                navigate("/home");
+
+                console.log("Login successful:", response.data);
+
+            } catch (error) {
+                setApiError(
+                    error.response?.data?.message ||
+                    error.message ||
+                    "Login failed. Please try again."
+                );
+            } finally {
+                setLoading(false);
+            }
         },
     });
 
@@ -46,17 +86,27 @@ function Login() {
                     onSubmit={formik.handleSubmit}
                     className="flex flex-col gap-4"
                 >
-                    <Input
-                        label="Email Address"
-                        type="email"
-                        name="email"
-                        placeholder="you@example.com"
-                        icon={FiMail}
-                        value={formik.values.email}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                    />
+                    {/* Email */}
+                    <div>
+                        <Input
+                            label="Email Address"
+                            type="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            icon={FiMail}
+                            value={formik.values.email}
+                            onChange={formik.handleChange}
+                            onBlur={formik.handleBlur}
+                        />
 
+                        {formik.touched.email && formik.errors.email && (
+                            <p className="mt-1 text-xs text-red-500">
+                                {formik.errors.email}
+                            </p>
+                        )}
+                    </div>
+
+                    {/* Password */}
                     <div className="flex flex-col">
                         <div className="flex items-center justify-between">
                             <label className="text-[12px] font-semibold uppercase tracking-wider text-[#CAD5E2]">
@@ -80,20 +130,41 @@ function Login() {
                             onChange={formik.handleChange}
                             onBlur={formik.handleBlur}
                         />
+
+                        {formik.touched.password && formik.errors.password && (
+                            <p className="mt-1 text-xs text-red-500">
+                                {formik.errors.password}
+                            </p>
+                        )}
                     </div>
 
+                    {/* Remember Me */}
                     <label className="flex items-center gap-2 text-[12px] text-secondary">
                         <input type="checkbox" className="accent-primary" />
                         Remember me on this device
                     </label>
 
+                    {/* API Messages */}
+                    {apiError && (
+                        <p className="text-xs text-red-500">
+                            {apiError}
+                        </p>
+                    )}
+
+                    {successMessage && (
+                        <p className="text-xs text-green-500">
+                            {successMessage}
+                        </p>
+                    )}
+
+                    {/* Submit Button */}
                     <button
                         type="submit"
-                        className=
-                        "w-full rounded-md bg-text py-2.5 text-[14px] font-semibold text-background transition hover:opacity-90 cursor-pointer flex justify-center items-center gap-1"
+                        disabled={loading}
+                        className="w-full rounded-md bg-text py-2.5 text-[14px] font-semibold text-background transition hover:opacity-90 cursor-pointer flex justify-center items-center gap-1 disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                         <LuLogIn className="text-[16px]" />
-                        Sign in
+                        {loading ? "Signing in..." : "Sign in"}
                     </button>
 
                 </form>
